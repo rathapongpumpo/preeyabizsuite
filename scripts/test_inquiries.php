@@ -17,6 +17,7 @@ $service = new InquiryService($directory, function($id, $body, $reply) use (&$ma
 });
 try {
     $first = $service->submit($data, $key, 'session', '127.0.0.1');
+    $check('single warehouse template uses the advertised delivery time', str_contains($mail[0]['body'], 'กรอบเวลา: 7–14 วัน'));
     $check('valid inquiry accepted with receipt and queued notification', $first['ok'] && $first['mailQueued'] && preg_match('/^BZ-\d{6}-[A-F0-9]{12}$/', $first['id']) === 1);
     $check('overlapping duplicate returns pending receipt without a second email', $pending['id'] === $first['id'] && $pending['mailState'] === 'sending' && count($mail) === 1);
     $duplicate = $service->submit($data, $key, 'session', '127.0.0.1');

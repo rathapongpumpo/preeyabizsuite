@@ -30,10 +30,10 @@
   }
   function selection(){return [...form.querySelectorAll('[name="est-systems"]:checked')].map(x=>x.value);}
   function quote(){
-    const count=selection().length,model=form.querySelector('[name="est-model"]:checked').value,monthly=model==='retainer';
+    const selected=selection(),count=selected.length,model=form.querySelector('[name="est-model"]:checked').value,monthly=model==='retainer';
     if(!count)return {model,monthly,min:0,range:'เลือกระบบเพื่อดูงบ',price:'ยังไม่ได้เลือกระบบ',time:'ประมาณการตามงานที่เลือก'};
     const tier=rates[model].find(x=>count<=x.count),range=`${number(tier.min)} – ${number(tier.max)}${tier.plus?'+':''}`;
-    return {...tier,model,monthly,range,price:range+(monthly?' บาท/เดือน':' บาท')};
+    return {...tier,time:tier.timeBySystem?.[selected[0]] ?? tier.time,model,monthly,range,price:range+(monthly?' บาท/เดือน':' บาท')};
   }
   function brief(){const q=quote();return `สรุปโจทย์ขอใบเสนอราคา — ${site.brand}\n${receipt?'เลขอ้างอิง: '+receipt.id+'\n':''}\nผู้ติดต่อ: ${get('est-contact-name').value.trim()}\nโทร / LINE: ${get('est-contact-tel').value.trim()}\nอีเมล: ${get('est-contact-email').value.trim()||'ไม่ระบุ'}\nระบบที่สนใจ: ${selection().map(x=>systems[x]).join(', ')}\nรูปแบบบริการ: ${models[q.model]}\nงบที่ตั้งไว้: ${budgets[get('est-budget').value]}${q.model==='retainer'?' (ต่อเดือน)':''}\nกรอบประเมิน: ${q.price}\nกรอบเวลา: ${q.time}\nรายละเอียด: ${get('est-contact-notes').value.trim()||'ขอคุยรายละเอียดเพิ่มเติม'}\n\nเป็นประมาณการเบื้องต้น ราคาจริงและเงื่อนไขยืนยันในใบเสนอราคา`;}
   function updateBrief(){
@@ -56,6 +56,7 @@
     if(!chosen.length){const li=document.createElement('li');li.textContent='เลือกระบบเพื่อเริ่มประเมิน';list.append(li);}
     const ceiling={under15:14999,'15to30':30000,'30to60':60000}[get('est-budget').value];
     get('estimate-budget-note').textContent=chosen.length&&ceiling&&ceiling<q.min?'งบที่ตั้งไว้ต่ำกว่ากรอบประเมิน ลองคุยเพื่อลดขอบเขตหรือแบ่งพัฒนาเป็นช่วง':'';
+    get('small-budget-link').hidden=get('est-budget').value!=='under15'||q.model==='retainer';
     const draft={systems:chosen,model:q.model,budget:get('est-budget').value,step};for(const id of contacts)draft[id]=get(id).value;
     try{localStorage.setItem(key,JSON.stringify(draft));saveAvailable=true;}catch{saveAvailable=false;}
     if(ready){

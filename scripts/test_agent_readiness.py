@@ -48,11 +48,18 @@ try:
     status,body=rpc('initialize',{'protocolVersion':'2025-11-25','capabilities':{},'clientInfo':{'name':'readonly-test','version':'1'}});ck('initialize negotiates real capabilities',status==200 and body['result']['serverInfo']['name']==card['name'] and set(body['result']['capabilities'])=={'tools','resources'})
     status,body=rpc('tools/list');tools=body['result']['tools'];ck('three tools with valid object schemas',status==200 and len(tools)==3 and all(isinstance(t['inputSchema']['properties'],dict) and t['annotations']['readOnlyHint'] for t in tools))
     estimate=json.loads((root/'src/EstimateConfig.json').read_text('utf8'))
+    status,listing=rpc('tools/call',{'name':'list_systems','arguments':{}})
+    jobs=listing['result']['structuredContent']['smallJobs']
+    for key,job in estimate['smallJobs'].items():
+        ck('MCP starting price and duration for '+key, jobs[key]['startingPrice']==job['price'] and jobs[key]['currency']=='THB' and jobs[key]['estimatedWorkingDays']==job['days'])
+        link='/?job='+key+'#small-jobs'
+        ck('static pricing for '+key,all(item in pricing for item in [link,job['name'],job['scope'],f"{job['price']:,} บาท",job['days']+' วันทำการ']))
+        ck('structured offer for '+key,any(node.get('@type')=='Offer' and node.get('url','').endswith(link) and node.get('price')==job['price'] and node.get('priceCurrency')=='THB' for node in graph))
     for size in range(1,7):
         for systems in itertools.combinations(estimate['systems'],size):
             for model,tiers in estimate['rates'].items():
                 tier=next(t for t in tiers if size<=t['count']);status,result=rpc('tools/call',{'name':'estimate_project','arguments':{'systems':list(systems),'model':model}})
-                value=result['result']['structuredContent'];ck(f'estimator parity {model} '+','.join(systems),status==200 and value['min']==tier['min'] and value['max']==tier['max'] and value['estimateOnly'] and value['unit']==('month' if model=='retainer' else 'project'))
+                value=result['result']['structuredContent'];ck(f'estimator parity {model} '+','.join(systems),status==200 and value['min']==tier['min'] and value['max']==tier['max'] and value['timeline']==tier.get('timeBySystem',{}).get(systems[0],tier['time']) and value['estimateOnly'] and value['unit']==('month' if model=='retainer' else 'project'))
     for bad in [{'systems':[]},{'systems':['wms','wms']},{'systems':['bad']},{'systems':['wms'],'model':'bad'},{'systems':['wms'],'model':None},{'systems':['wms'],'email':'do-not-send@example.invalid'},{'systems':['wms'],'callback':'https://example.invalid'},{'systems':{},'model':'template'}]:
         status,result=rpc('tools/call',{'name':'estimate_project','arguments':bad});ck('invalid tool input is rejected '+json.dumps(bad),status==200 and result['result']['isError'])
     status,result=rpc('tools/call',{'name':'submit_inquiry','arguments':{}});ck('no inquiry submission tool is exposed',result['error']['code']==-32602)

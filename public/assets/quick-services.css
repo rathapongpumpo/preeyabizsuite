@@ -1,0 +1,290 @@
+.hero-copy .intro, .quick-heading p, .quick-card p, .quick-terms {
+  text-wrap: balance;
+}
+
+#quick-services {
+  background: var(--ink);
+  color: white;
+}
+
+.quick-content {
+  max-width: 1536px;
+  margin: auto;
+  padding: clamp(42px, 5vw, 76px) 6%;
+}
+
+.quick-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: 32px;
+}
+
+.quick-heading h2 {
+  font-size: clamp(28px, 3vw, 42px);
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: -.8px;
+  margin: 0;
+}
+
+.quick-heading p, .quick-terms {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.8;
+  color: #c5ccda;
+}
+
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 1.5vw, 24px);
+}
+
+.quick-card {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(20px, 2.1vw, 32px);
+  border-radius: 16px;
+  background: white;
+  color: var(--ink);
+}
+
+.quick-card-heading {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.quick-card-heading img {
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--lime);
+}
+
+.quick-card h3, .quick-dialog h3 {
+  font-size: clamp(20px, 1.65vw, 25px);
+  font-weight: 600;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.quick-card p {
+  color: #515d70;
+  font-size: 16px;
+  line-height: 1.8;
+  margin: 20px 0 26px;
+}
+
+.quick-rate {
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  align-items: baseline;
+  font-size: 14px;
+  color: #515d70;
+}
+
+.quick-rate strong {
+  font: 700 clamp(26px, 2.1vw, 32px)/1.4 Inter, sans-serif;
+  color: var(--ink);
+  letter-spacing: -1px;
+}
+
+.quick-rate span {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.quick-line, .quick-dialog a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  font-weight: 600;
+  font-size: 16px;
+  color: #2344d5;
+}
+
+.quick-line {
+  justify-content: space-between;
+  padding: 12px 16px;
+  margin-top: 20px;
+  border-radius: 9px;
+  background: #edf1ff;
+}
+
+.quick-line:hover, .quick-line:focus-visible {
+  background: var(--blue);
+  color: white;
+}
+
+.quick-line .icon, .quick-dialog .icon { width: 18px; height: 18px; }
+
+.quick-terms {
+  margin-top: 22px;
+  font-size: 14px;
+}
+
+.quick-dialog {
+  width: min(420px, 94vw);
+  padding: 42px 20px 24px;
+  text-align: center;
+  color: var(--ink);
+  border: 0;
+  border-radius: 18px;
+}
+
+.quick-dialog::backdrop { background: #0d1427a6; }
+.quick-dialog p { margin: 6px 0 10px; color: #515d70; }
+.quick-dialog img { max-width: 100%; height: auto; }
+.quick-dialog a { justify-content: center; }
+.quick-dialog a:hover { text-decoration: underline; }
+
+.quick-dialog button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 26px/1 Inter, sans-serif;
+}
+
+.quick-dialog button:hover { background: var(--bg); }
+
+@media (min-width: 901px) and (max-width: 1080px) {
+  .quick-content { padding-inline: 4%; }
+  .quick-card-heading { gap: 10px; }
+  .quick-card-heading img { width: 36px; height: 36px; padding: 8px; }
+  .quick-rate span { width: 100%; }
+}
+
+@media (max-width: 900px) {
+  .quick-grid { grid-template-columns: minmax(0, 1fr); }
+  .quick-content { max-width: 740px; }
+  .quick-heading { margin-bottom: 22px; }
+  .quick-card p { margin: 14px 0 18px; }
+  .quick-rate { padding-top: 14px; }
+  .quick-line { margin-top: 14px; }
+}
+
+@media (max-width: 360px) {
+  .quick-rate span { width: 100%; }
+}
+
+.all-jobs-link, .job-banner span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+.all-jobs-link { margin-top: 18px; min-height: 44px; color: var(--lime); }
+.all-jobs-link:hover, .job-banner:hover span:last-child { text-decoration: underline; }
+.all-jobs-link .icon, .job-banner .icon { width: 18px; height: 18px; }
+.all-jobs-link + .quick-terms { margin-top: 4px; }
+.job-banner {
+  margin-top: 28px;
+  padding: 24px 28px;
+  display: flex;
+  align-items: center;
+  gap: 16px 32px;
+  flex-wrap: wrap;
+  background: var(--ink);
+  color: white;
+  border-radius: 14px;
+}
+.job-banner strong { display: block; font-size: 23px; color: white; }
+.job-banner span:first-child { margin-right: auto; color: #cad1df; }
+.job-banner b { font: 700 32px Inter,sans-serif; margin-inline: 6px; }
+.job-banner span:last-child { padding: 12px 18px; border-radius: 9px; background: var(--lime); color: var(--ink); }
+.job-banner + .estimate-plans { margin-top: 24px; }
+#small-jobs { scroll-margin-top: 28px; }
+#estimator-form [hidden] { display: none; }
+.estimate-modes {
+  margin: 22px 0 28px;
+  display: inline-flex;
+  gap: 4px;
+  background: #e5e9f1;
+  padding: 5px;
+  border-radius: 12px;
+}
+.estimate-modes a {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  padding: 6px 24px;
+  border-radius: 9px;
+  color: #414d63;
+  text-align: center;
+  font-weight: 600;
+}
+.estimate-modes a[aria-current] { background: var(--blue); color: white; }
+.estimate-modes a:hover:not([aria-current]) { background: #fff9; }
+#job-estimate + .estimate-stepper { margin-top: 0; }
+#job-estimate {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: clamp(24px, 4vw, 64px);
+  align-items: start;
+}
+.job-picker fieldset { padding: 0; margin: 0; border: none; min-width: 0; }
+.job-picker legend { width: 100%; padding: 0 18px 10px 0; font-weight: 600; font-size: 18px; }
+.job-picker legend small { float: right; color: #515d70; font-size: 15px; }
+.job-picker > a, #small-budget-link { display: inline-block; padding: 14px 0; color: #2344d5; text-decoration: underline; text-underline-offset: 4px; }
+#job-options { display: grid; gap: 6px; }
+#job-options label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 51px;
+  border: 1px solid #d3d9e4;
+  border-radius: 10px;
+  background: white;
+  cursor: pointer;
+  padding: 10px 18px;
+  font-weight: 500;
+}
+#job-options input { width: 18px; height: 18px; margin: 0; accent-color: var(--blue); }
+#job-options b { margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#job-options label:hover, #job-options label:has(:checked) { border-color: var(--blue); }
+#job-options label:has(:checked) { background: #edf1ff; color: #2344d5; box-shadow: inset 0 0 0 1px var(--blue); }
+.job-mobile { display: none; }
+.job-result { border-radius: 16px; background: var(--ink); color: white; padding: clamp(22px, 2.6vw, 40px); }
+.job-result h3 { margin: 0 0 12px; font-size: clamp(22px, 1.9vw, 28px); line-height: 1.45; font-weight: 600; }
+.job-total strong { font: 700 clamp(38px, 4vw, 58px)/1.25 Inter,sans-serif; color: var(--lime); margin-inline: 6px; letter-spacing: -1px; }
+.job-time { margin: 6px 0 18px; }
+.job-scope { line-height: 1.75; padding-top: 18px; margin: 0; border-top: 1px solid #434955; min-height: 6.5em; }
+.job-result .quick-line { background: var(--lime); color: var(--ink); }
+.job-result .quick-line:hover { background: white; }
+.job-result small { display: block; color: #cad1df; line-height: 1.65; font-size: 14px; margin-top: 16px; }
+@media (max-width: 900px) {
+  #job-estimate { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .job-picker fieldset { display: none; }
+  .job-mobile { display: block; font-weight: 600; }
+  .job-mobile select { display: block; width: 100%; min-height: 50px; margin-top: 6px; padding: 8px; color: var(--ink); border: 1px solid #99a5ba; border-radius: 9px; font: inherit; background: white; }
+  .job-picker > a { font-size: 14px; padding-block: 10px 14px; }
+  .estimate-modes { display: grid; grid-template-columns: 1fr 1.15fr; margin: 16px 0 20px; }
+  .estimate-modes a { padding: 6px 3px; font-size: clamp(13px, 3.5vw, 16px); }
+  .job-banner { padding: 22px; gap: 12px 20px; }
+  .job-banner span:last-child { justify-content: space-between; flex-grow: 1; }
+  .job-result { padding: 22px; }
+  .job-result h3 { font-size: 20px; }
+  .job-scope { min-height: calc(3 * 1.75em + 19px); }
+}
+
+@media (max-width: 360px) {
+  #small-jobs h2 { font-size: 25px; }
+  .job-mobile select { padding-inline: 4px; font-weight: 500; }
+  .job-scope { min-height: calc(4 * 1.75em + 19px); }
+}

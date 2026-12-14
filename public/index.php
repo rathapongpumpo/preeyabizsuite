@@ -100,7 +100,7 @@ $projectJson = json_encode($registry, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SL
             <div class="shell-project">
                 <span class="status-dot" aria-hidden="true"></span>
                 <strong><?= htmlspecialchars($project['short'] ?? $project['title'], ENT_QUOTES) ?></strong>
-                <span class="badge" style="font-size:11px;margin-left:6px">เดโม / ต้นแบบ</span>
+                <span class="badge" style="font-size:11px;margin-left:6px">เดโม</span>
             </div>
             <div class="shell-actions">
                 <button class="btn small" id="project-info-button" type="button" aria-expanded="false">ℹ️ รายละเอียดระบบ</button>
@@ -141,8 +141,8 @@ $projectJson = json_encode($registry, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SL
             </div>
         </header>
         <aside id="demo-prototype-notice" class="demo-notice" aria-labelledby="demo-prototype-title">
-            <strong id="demo-prototype-title">เดโม / ต้นแบบสำหรับทดลอง · ไม่ใช่ระบบพร้อมใช้งาน</strong>
-            <p>ใช้ทดลองแนวทางเท่านั้น หน้าตา ฟังก์ชัน และขั้นตอนของระบบจริงจะปรับตามความต้องการและขอบเขตที่ตกลง</p>
+            <strong id="demo-prototype-title">เดโมสำหรับทดลองด้วยข้อมูลจำลอง</strong>
+            <p>ทดลองขั้นตอนการทำงานได้ที่นี่ โปรดใช้ข้อมูลสมมติ ระบบจริงปรับให้เข้ากับธุรกิจของคุณ</p>
         </aside>
         </div>
         <main id="app" class="demo-content" aria-live="polite"></main>
@@ -155,7 +155,7 @@ $projectJson = json_encode($registry, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SL
 <script src="/assets/vendor/qrcode-generator-2.0.4.js" defer></script>
 <script src="/assets/demo-tools.js?v=buzlike-3" defer></script>
 <script src="/assets/dialog-focus.js?v=buzlike-3" defer></script>
-<script src="/assets/app.js?v=crm-workspace-1" defer></script>
+<script src="/assets/app.js?v=offers-4" defer></script>
 <?php if ($pageKey === 'esign'): ?>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
 <?php endif; ?>

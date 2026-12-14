@@ -24,7 +24,7 @@ final class AgentCatalog {
         if ($name !== 'estimate_project') {
             if ($input) { throw new InvalidArgumentException('This tool takes no arguments'); }
             return match ($name) {
-                'list_systems' => ['systems' => $this->data['products'], 'services' => $this->data['estimate']['systems']],
+                'list_systems' => ['systems' => $this->data['products'], 'services' => $this->data['estimate']['systems'], 'smallJobs' => $this->data['estimate']['smallJobs']],
                 'get_contact' => $this->data['contact'],
                 default => throw new InvalidArgumentException('Unknown tool'),
             };
@@ -41,7 +41,7 @@ final class AgentCatalog {
         foreach ($estimate['rates'][$model] as $tier) {
             if (count($systems) <= $tier['count']) {
                 return ['currency' => 'THB', 'min' => $tier['min'], 'max' => $tier['max'], 'plus' => !empty($tier['plus']), 'model' => $model,
-                    'unit' => $model === 'retainer' ? 'month' : 'project', 'timeline' => $tier['time'], 'systems' => $systems,
+                    'unit' => $model === 'retainer' ? 'month' : 'project', 'timeline' => $tier['timeBySystem'][$systems[0]] ?? $tier['time'], 'systems' => $systems,
                     'estimateOnly' => true, 'note' => $this->data['estimateNote'], 'pricingUrl' => $this->data['site']['origin'] . '/pricing'];
             }
         }

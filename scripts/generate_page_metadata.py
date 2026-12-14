@@ -4,7 +4,7 @@ import json
 import re
 from datetime import date
 from pathlib import Path
-from generate_agent_resources import INFO_PAGES, CONFIG as AGENT_CONFIG, head as agent_head, footer as info_footer, generate as generate_agent_resources
+from generate_agent_resources import JOB_MIN, PRICE_INTRO, INFO_PAGES, CONFIG as AGENT_CONFIG, head as agent_head, footer as info_footer, generate as generate_agent_resources
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = json.loads((ROOT/'src/SiteConfig.json').read_text(encoding='utf-8'))
@@ -40,9 +40,22 @@ def generate():
     # This is generated public data only: never put credentials in SiteConfig.
     (ROOT/'public/assets/site-config.js').write_text('// Generated from src/SiteConfig.json\nwindow.SITE_CONFIG = Object.freeze('+json.dumps(SITE, ensure_ascii=False)+');\n',encoding='utf-8')
     pages = json.loads((ROOT/'src/PageMetadata.json').read_text(encoding='utf-8'))
+    pages['/']['description']=PRICE_INTRO+' · '+pages['/']['description']
     pages.update({path:{'title':title+' | {brand}','description':description,'index':True} for path,(title,description) in INFO_PAGES.items()})
     home = ROOT/'public/index.html'
     text = home.read_text(encoding='utf-8')
+    # Keep the static featured cards and the interactive estimator on the same rates.
+    def featured(match):
+        job = estimate['smallJobs'][match[1]]
+        card = match[0] if 'data-card-title' in match[0] else re.sub(r'<h3>.*?</h3>', lambda _: '<h3>'+html.escape(job['name'])+'</h3>', match[0])
+        card = re.sub(r'<p>.*?</p>', lambda _: '<p>'+html.escape(job['scope'])+'</p>', card)
+        rate = f"<strong>{job['price']:,}</strong> บาท <span>{job['days']} วันทำการ</span>"
+        card = re.sub(r'<strong>.*?</span>', lambda _: rate, card)
+        message = html.escape(job['message']).replace('\n','&#10;')
+        return re.sub(r'data-message="[^"]*"', lambda _: 'data-message="'+message+'"', card)
+    text = re.sub(r'<article class="quick-card" data-job="(.*?)">.*?</article>',featured,text,flags=re.S)
+    text = re.sub(r'(data-job-min>)[0-9,]+',lambda m:m[1]+f'{JOB_MIN:,}',text)
+    text = re.sub(r'(งานแก้บั๊กเริ่มต้น <strong>)[0-9,]+',lambda m:m[1]+f"{estimate['smallJobs']['bug']['price']:,}",text)
     text = re.sub(r'<symbol id="b-mark".*?</symbol>',lambda _:'<symbol id="b-mark" viewBox="0 0 48 56">'+paths+'</symbol>',text,flags=re.S)
     text = re.sub(r'(data-site-brand>)[^<]*',lambda m:m[1]+html.escape(SITE['brand']),text)
     text = re.sub(r'(data-site-descriptor>)[^<]*',lambda m:m[1]+html.escape(SITE['descriptor']),text)

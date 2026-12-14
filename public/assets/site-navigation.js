@@ -66,7 +66,7 @@
 
   let view = null, frame = null, point = null, opener = null, background = [], overflow = '', timer = null;
   const homeTitle = document.title;
-  const saved = () => ({url:location.pathname + location.search + location.hash, x:scrollX, y:scrollY, stamp:Date.now(), details:[...document.querySelectorAll('main details')].map(el => el.open), moreOpen:document.querySelector('.other-works')?.open || false});
+  const saved = () => ({url:location.pathname + location.search + location.hash, x:scrollX, y:scrollY, stamp:Date.now(), details:[...document.querySelectorAll('main details:not([data-transient])')].map(el => el.open), moreOpen:document.querySelector('.other-works')?.open || false});
   const state = (kind, home, url) => ({...(history.state || {}), [namespace]:{kind, home, url}});
   const moveTo = position => scrollTo({left:position.x, top:position.y, behavior:'instant'});
   let restoring = false, restoreId = 0;
@@ -76,7 +76,7 @@
     const id = ++restoreId;
     restoring = true;
     history.scrollRestoration = 'manual';
-    for (const [index, element] of [...document.querySelectorAll('main details')].entries()) if (typeof position.details?.[index] === 'boolean') element.open = position.details[index];
+    for (const [index, element] of [...document.querySelectorAll('main details:not([data-transient])')].entries()) if (typeof position.details?.[index] === 'boolean') element.open = position.details[index];
     const more = document.querySelector('.other-works');
     if (more && typeof position.moreOpen === 'boolean') more.open = position.moreOpen;
     const move = () => {
@@ -219,7 +219,7 @@
   const remember = () => { if (!view && !restoring && location.pathname === '/') write(cacheKey, saved()); };
   let rememberTimer;
   addEventListener('scroll', () => { clearTimeout(rememberTimer); rememberTimer = setTimeout(remember, 120); }, {passive:true});
-  document.addEventListener('toggle', remember, true);
+  document.addEventListener('toggle', event => { if (!event.target.matches('[data-transient]')) remember(); }, true);
   addEventListener('pagehide', () => {
     if (!view && !restoring && location.pathname === '/') {
       const home = saved(); write(cacheKey, home);
@@ -237,7 +237,7 @@
   const entry = homePoint(history.state?.[namespace]?.home), cached = homePoint(read(cacheKey));
   const navigationType = performance.getEntriesByType('navigation')[0]?.type;
   const returning = pending || (navigationType === 'back_forward' || navigationType === 'reload') && (cached || entry);
-  if (returning) {
+  if (returning && !(navigationType === 'reload' && location.hash === '#buzlike-cmms')) {
     const matching = cached?.url === location.pathname + location.search + location.hash ? cached : null;
     const home = pending || (navigationType === 'back_forward' ? entry || matching : matching || entry);
     if (home) {

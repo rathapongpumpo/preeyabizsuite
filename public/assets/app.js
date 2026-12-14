@@ -54,7 +54,7 @@
     const demoBadge = document.createElement('span');
     demoBadge.className = 'badge';
     demoBadge.style.fontSize = '11px';
-    demoBadge.textContent = 'เดโม / ต้นแบบ';
+    demoBadge.textContent = 'เดโม';
     projectName.append(status, title, demoBadge);
 
     const shellActions = document.createElement('div');
@@ -89,9 +89,9 @@
     notice.setAttribute('aria-labelledby', 'demo-prototype-title');
     const title = document.createElement('strong');
     title.id = 'demo-prototype-title';
-    title.textContent = 'เดโม / ต้นแบบสำหรับทดลอง · ไม่ใช่ระบบพร้อมใช้งาน';
+    title.textContent = 'เดโมสำหรับทดลองด้วยข้อมูลจำลอง';
     const copy = document.createElement('p');
-    copy.textContent = 'ใช้ทดลองแนวทางเท่านั้น หน้าตา ฟังก์ชัน และขั้นตอนของระบบจริงจะปรับตามความต้องการและขอบเขตที่ตกลง';
+    copy.textContent = 'ทดลองขั้นตอนการทำงานได้ที่นี่ โปรดใช้ข้อมูลสมมติ ระบบจริงปรับให้เข้ากับธุรกิจของคุณ';
     notice.append(title, copy);
     demoShell.replaceWith(context);
     context.append(demoShell, notice);
@@ -1412,7 +1412,7 @@ const crmSeed = {
   function crmReturnUrl(dealId) { return `/business-suite?deal=${encodeURIComponent(dealId)}&tab=contract`; }
   function signatureAudit(record) {
     return `<div class="audit-certificate-box" style="padding:16px;line-height:1.9;overflow-wrap:anywhere">
-      <h3>บันทึกการลงนามในต้นแบบ</h3><p class="notice">ข้อมูลบันทึกในเบราว์เซอร์นี้ สำหรับทดลองขั้นตอนทำงาน</p>
+      <h3>ทดลองบันทึกการลงนาม</h3><p class="notice">ข้อมูลบันทึกในเบราว์เซอร์นี้ สำหรับทดลองขั้นตอนทำงาน</p>
       <p><strong>เลขสัญญา:</strong> ${esc(record.docId)}<br><strong>เลขดีล:</strong> ${esc(record.dealId || 'เอกสารสาธิตแยกจาก CRM')}<br><strong>ผู้ลงนาม:</strong> ${esc(record.signerName)} (${esc(record.signerRole)})<br><strong>องค์กร:</strong> ${esc(record.companyName)}<br><strong>เวลาบันทึก:</strong> ${esc(new Date(record.signedAt).toLocaleString('th-TH'))}<br><strong>รหัสบันทึก:</strong> ${esc(record.id)}</p>
       <img src="${esc(record.image)}" alt="ลายเซ็นที่บันทึกในสัญญานี้" style="display:block;max-width:100%;max-height:150px;background:#fff;border:1px solid var(--line);border-radius:8px">
       <p class="muted">เป็นบันทึกการทดลอง ไม่ใช่ใบรับรองลายเซ็นดิจิทัลหรือการยืนยันตัวตนจากผู้ให้บริการภายนอก</p></div>`;
@@ -1479,7 +1479,7 @@ const crmSeed = {
           <div class="crm-quote-totals"><div class="summary-line"><span>ยอดก่อนส่วนลด</span><strong>${money(subtotal)}</strong></div><div class="summary-line"><span>ส่วนลด ${q.discount}%</span><strong>-${money(subtotal*q.discount/100)}</strong></div><div class="summary-line total"><span>ยอดสุทธิ</span><strong>${money(total)}</strong></div></div>
 
           <div class="form-actions"><button class="btn" data-quote-status="sent" ${signedDeal(d)||d.stage==='won'?'disabled':''}>จำลองส่งใบเสนอราคา</button><button class="btn primary" data-quote-status="approved" ${q.status==='approved'||d.stage==='won'?'disabled':''}>อนุมัติใบเสนอราคา</button>${q.status==='approved'&&needsContract(d)?'<button class="btn" data-tab="contract">ไปดูสัญญา →</button>':''}<button class="btn" data-close-deal ${!canClose(d)||d.stage==='won'?'disabled':''}>${d.stage==='won'?'ปิดการขายแล้ว':needsContract(d)?'ปิดการขายหลังลงนาม':'ปิดการขายสำเร็จ'}</button></div>
-          <p class="muted crm-demo-note">ต้นแบบสาธิต · ทดลองได้ในเบราว์เซอร์นี้ ไม่มีการส่งเอกสารหรืออีเมลให้ลูกค้าจริง</p>
+          <p class="muted crm-demo-note">เดโม · ทดลองได้ในเบราว์เซอร์นี้ ไม่มีการส่งเอกสารหรืออีเมลให้ลูกค้าจริง</p>
         </section>
         <aside class="card sidebar-card crm-customer-sidebar"><p class="crm-overline">YOUR CUSTOMERS</p><h3>เลือกลูกค้า</h3><p class="crm-panel-hint">สลับดูใบเสนอราคาของแต่ละดีล</p>${s.data.deals.map(clientRow).join('')}</aside>
       </div>`;
@@ -1495,7 +1495,7 @@ const crmSeed = {
         <div class="grid cols-2"><div><p class="muted">ผู้ติดต่อ</p><strong>${esc(d.contact)}</strong></div><div><p class="muted">มูลค่าตาม${doc?'ใบเสนอราคาที่อนุมัติ':'ดีล'}</p><strong data-contract-total>${money(doc?.total ?? d.value)}</strong></div><div><p class="muted">ผู้ดูแล</p><strong>${esc(d.owner)}</strong></div><div><p class="muted">เลขสัญญา</p><strong data-contract-id>${esc(doc?.id || 'ยังไม่มีสัญญา')}</strong></div></div>
         <div class="notice" style="margin-top:20px">
           ${signed ? `<strong data-signature-status>ลงนามแล้ว (Signed)</strong><p>ผู้ลงนาม: ${esc(signed.signerName)} · ${esc(new Date(signed.signedAt).toLocaleString('th-TH'))}</p><img src="${esc(signed.image)}" alt="ลายเซ็นที่บันทึกในสัญญานี้" style="display:block;max-width:100%;max-height:110px;background:#fff;border:1px solid var(--line);border-radius:8px"><button class="btn small" data-view-crm-audit type="button" style="margin-top:12px">ดูบันทึกการลงนาม</button>` : `<strong data-signature-status>${!required?'ดีลนี้ไม่ใช้สัญญา':q?.status!=='approved'?'รออนุมัติใบเสนอราคา':doc?'รอลงนาม':'พร้อมสร้างสัญญา'}</strong><p>${!required?'กลับใบเสนอราคาเพื่อปิดการขาย หรือเปลี่ยนเป็นใช้สัญญาได้':q?.status!=='approved'?'อนุมัติใบเสนอราคาก่อน เพื่อสร้างสัญญาที่อ้างอิงลูกค้าและยอดเงินเดียวกัน':'เปิดสัญญาเพื่อตรวจรายการและลงนาม สถานะจะปรากฏเฉพาะดีลนี้'}</p>`}
-          <p class="muted" style="font-size:12px">ต้นแบบสาธิต บันทึกข้อมูลในเบราว์เซอร์นี้</p>
+          <p class="muted" style="font-size:12px">เดโม บันทึกข้อมูลในเบราว์เซอร์นี้</p>
         </div>
         <div class="form-actions" style="margin-top:16px">
           ${signUrl?`<a class="btn primary" data-open-esign href="${esc(signUrl)}">${signed?'เปิดดูสัญญาที่ลงนามแล้ว':'เปิดสัญญาเพื่อลงนาม'} →</a>`:required&&q?.status==='approved'?'<button class="btn primary" data-create-contract>สร้างสัญญาจากใบเสนอราคา</button>':'<button class="btn primary" data-tab="quote">กลับใบเสนอราคา →</button>'}
@@ -4015,7 +4015,7 @@ const crmSeed = {
     s.save();
     const returnUrl = linked ? crmReturnUrl(dealId) : '/business-suite';
     const back = `<a class="btn small primary" data-return-crm href="${esc(returnUrl)}">← ${linked?'กลับดีลนี้ใน CRM':'ไป CRM'}</a>`;
-    const warning = '<p class="notice">ต้นแบบสาธิต · ข้อมูลและลายเซ็นเก็บในเบราว์เซอร์นี้ ใช้ทดลองขั้นตอนทำงานเท่านั้น</p>';
+    const warning = '<p class="notice">เดโม · ข้อมูลและลายเซ็นเก็บในเบราว์เซอร์นี้ ใช้ทดลองขั้นตอนทำงานเท่านั้น</p>';
     let body;
     if (signed) {
       body = `<div class="page-pad"><section class="card signed-mark" style="max-width:820px;margin:auto;padding:24px"><span class="badge success" data-signature-status>ลงนามแล้ว (Signed)</span><h2>${esc(currentDoc.title)}</h2>${warning}<p><strong>เลขสัญญา:</strong> ${esc(docId)}${linked?`<br><strong>เลขดีล:</strong> ${esc(dealId)}`:''}<br><strong>ผู้ลงนาม:</strong> ${esc(signed.signerName)} (${esc(signed.signerRole)})<br><strong>องค์กร:</strong> ${esc(signed.companyName)}<br><strong>เวลาบันทึก:</strong> ${esc(new Date(signed.signedAt).toLocaleString('th-TH'))}</p><img src="${esc(signed.image)}" alt="ลายเซ็นที่บันทึกในสัญญานี้" style="display:block;width:320px;max-width:100%;border:1px solid var(--line);border-radius:8px;background:#fff"><details style="margin-top:20px"><summary>ดูเนื้อหาเอกสารที่ลงนาม</summary><div>${currentDoc.body}</div></details><div class="form-actions">${back}<button class="btn" data-view-certificate>ดูบันทึกการลงนาม</button><button class="btn danger" data-esign-reset>ยกเลิกลายเซ็นสาธิต</button></div></section></div>`;
@@ -4513,17 +4513,17 @@ const crmSeed = {
       '/warehouse-management': {
         interest: 'wms',
         title: 'สนใจระบบคลังสินค้าแบบ NexusWMS?',
-        sub: 'ปรับขั้นตอนคลังและบาร์โค้ดตามโจทย์ธุรกิจ ประเมินขอบเขตและเวลาก่อนเริ่มงาน'
+        sub: 'โครงสร้างพร้อมใช้ — ปรับฟีเจอร์เข้ากับธุรกิจคุณและขึ้นระบบจริงใน 7–14 วัน'
       },
       '/business-suite': {
         interest: 'crm',
         title: 'ต้องการติดตามลูกค้าและงานขายให้เป็นระบบ?',
-        sub: 'รวมลูกค้า ใบเสนอราคา และสัญญาเมื่อจำเป็น ทดลองโฟลว์งานขายในระบบเดียว'
+        sub: 'โครงสร้างพร้อมใช้ — ปรับฟีเจอร์เข้ากับธุรกิจคุณและขึ้นระบบจริงใน 7–14 วัน'
       },
       '/pos-system-smart': {
         interest: 'pos',
         title: 'เลือกทางต่อสำหรับร้านของคุณ',
-        sub: 'เดโมนี้ใช้ข้อมูลจำลอง · BUZLIKE POS อยู่ช่วงนำร่องตามคำเชิญ ผู้สนใจลงทะเบียนรอได้'
+        sub: 'BUZLIKE POS เปิดรับร้านค้านำร่อง 5 ร้านแรก ราคาพิเศษ ติดตั้งพร้อมใช้งานจริง ทัก LINE เพื่อนัดติดตั้ง'
       },
       '/usa-thai-shipping': {
         interest: 'shipping',

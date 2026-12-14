@@ -145,12 +145,13 @@ final class InquiryService {
     public function message(string $id, array $p): string {
         $tier = null;
         foreach ($this->estimate['rates'][$p['model']] as $item) { if (count($p['systems']) <= $item['count']) { $tier = $item; break; } }
+        $timeline = $tier['timeBySystem'][$p['systems'][0]] ?? $tier['time'];
         $price = number_format($tier['min']) . ' – ' . number_format($tier['max']) . (!empty($tier['plus']) ? '+' : '') . ($p['model'] === 'retainer' ? ' บาท/เดือน' : ' บาท');
         return "คำขอใบเสนอราคา — " . siteConfig()['brand'] . "\nเลขอ้างอิง: $id\nเวลารับคำขอ (ไทย): " . (new DateTimeImmutable('now', new DateTimeZone('Asia/Bangkok')))->format('d/m/Y H:i:s') .
             "\n\nผู้ติดต่อ: {$p['name']}\nโทร / LINE: {$p['contact']}\nอีเมล: " . ($p['email'] ?: 'ไม่ระบุ') .
             "\nระบบที่สนใจ: " . implode(', ', array_map(fn($s) => $this->estimate['systems'][$s], $p['systems'])) .
             "\nรูปแบบบริการ: " . $this->estimate['models'][$p['model']] . "\nงบที่ตั้งไว้: " . $this->estimate['budgets'][$p['budget']] .
-            "\nกรอบประเมิน: $price\nกรอบเวลา: {$tier['time']}\nรายละเอียด: " . ($p['notes'] ?: 'ขอคุยรายละเอียดเพิ่มเติม') .
+            "\nกรอบประเมิน: $price\nกรอบเวลา: $timeline\nรายละเอียด: " . ($p['notes'] ?: 'ขอคุยรายละเอียดเพิ่มเติม') .
             "\n\nผู้ติดต่อยืนยันให้ใช้ข้อมูลเพื่อติดต่อกลับเรื่องงาน\nประมาณการนี้ยังไม่ใช่ใบเสนอราคายืนยัน\nส่งจากแบบประเมินบน " . siteConfig()['origin'] . "\n";
     }
 

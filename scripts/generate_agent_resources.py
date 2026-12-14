@@ -10,10 +10,13 @@ SITE = json.loads((ROOT/'src/SiteConfig.json').read_text('utf8'))
 CONFIG = json.loads((ROOT/'src/AgentConfig.json').read_text('utf8'))
 ESTIMATE = json.loads((ROOT/'src/EstimateConfig.json').read_text('utf8'))
 BASE = SITE['origin']
+JOBS = ESTIMATE['smallJobs']
+JOB_MIN = min(job['price'] for job in JOBS.values())
+PRICE_INTRO = f'งานเล็กเริ่มต้น {JOB_MIN:,} บาท พัฒนาระบบจากต้นแบบเริ่มต้น {ESTIMATE["rates"]["template"][0]["min"]:,} บาท'
 INFO_PAGES = {
     '/about': ('ข้อมูลบริการ', 'บริการพัฒนาเว็บไซต์และระบบจัดการธุรกิจของ BUZLIKE SYSTEMS และสถานะของผลิตภัณฑ์กับต้นแบบ'),
     '/contact': ('ติดต่อ BUZLIKE SYSTEMS', 'ติดต่อ BUZLIKE SYSTEMS ผ่าน LINE หรือ support@buzlike.com เพื่อปรึกษาและขอใบเสนอราคา'),
-    '/pricing': ('ราคาและขอบเขตบริการ', 'ค่าพัฒนาเริ่มต้น 15,000 บาท กรอบราคาและระยะเวลาแยกตามรูปแบบงาน ไม่ใช่ค่าสมาชิก POS'),
+    '/pricing': ('ราคาและขอบเขตบริการ', PRICE_INTRO),
     '/privacy': ('นโยบายความเป็นส่วนตัว', 'ข้อมูลที่แบบฟอร์ม BUZLIKE SYSTEMS เก็บ วัตถุประสงค์ ระยะเวลาเก็บ และช่องทางติดต่อเรื่องข้อมูล'),
     '/terms': ('เงื่อนไขการใช้เว็บไซต์และขอรับบริการ', 'สถานะเดโม การประเมินราคา ขอบเขตการว่าจ้าง และการรับประกันแก้ข้อผิดพลาด 60 วัน')
 }
@@ -27,12 +30,15 @@ def compact(data):
 def catalog():
     empty = {'type':'object', 'properties':{}, 'additionalProperties':False}
     tools = [
-        {'name':'list_systems','description':'List BUZLIKE products and development services, including pilot/prototype status. Reads public data only.','inputSchema':empty},
+        {'name':'list_systems','description':'List BUZLIKE products, prototype status and services. For small jobs use the returned starting prices in THB and estimated working days directly. Reads public data only.','inputSchema':empty},
         {'name':'estimate_project','description':'Estimate indicative development cost in THB from selected system categories. This is not a confirmed quotation or POS subscription. Does not save or send a request.',
          'inputSchema':{'type':'object','properties':{'systems':{'type':'array','items':{'type':'string','enum':list(ESTIMATE['systems'])},'minItems':1,'maxItems':6,'uniqueItems':True},'model':{'type':'string','enum':list(ESTIMATE['models']),'default':'template'}},'required':['systems'],'additionalProperties':False}},
         {'name':'get_contact','description':'Read public BUZLIKE contact channels and links. Does not open a message or contact anyone.','inputSchema':empty}
     ]
-    return {'site':SITE,'products':CONFIG['products'],'estimate':ESTIMATE,'estimateNote':NOTE,'tools':tools,
+    jobs = {key: {'name':job['name'], 'scope':job['scope'], 'startingPrice':job['price'],
+                  'currency':'THB', 'estimatedWorkingDays':job['days'], 'url':BASE+'/?job='+key+'#small-jobs'}
+            for key,job in JOBS.items()}
+    return {'site':SITE,'products':CONFIG['products'],'estimate':{**ESTIMATE,'smallJobs':jobs},'estimateNote':NOTE,'tools':tools,
             'contact':{'email':SITE['email'],'line':SITE['line'],'url':BASE+'/contact','quoteForm':BASE+'/#estimator-form'},
             'mcp':CONFIG['mcp']}
 
@@ -51,6 +57,11 @@ def graph(path, title):
                 'description':f"ราคาเริ่มต้น กรอบ {tier['min']:,}–{tier['max']:,} บาท"+('ขึ้นไป' if tier.get('plus') else '')+('ต่อเดือน' if model=='retainer' else 'ต่อโปรเจกต์')+'; '+NOTE,
                 'seller':{'@id':BASE+'/#organization'},'itemOffered':{'@id':BASE+'/#development-service'},
                 'priceSpecification':{'@type':'UnitPriceSpecification','price':tier['min'],'priceCurrency':'THB','minPrice':tier['min'],'maxPrice':tier['max'],'unitText':'เดือน' if model=='retainer' else 'โปรเจกต์'}})
+    for key, job in JOBS.items():
+        offers.append({'@type':'Offer','@id':BASE+'/pricing#job-'+key,'name':job['name'],
+            'url':BASE+'/?job='+key+'#small-jobs','price':job['price'],'priceCurrency':'THB',
+            'description':f"ราคาเริ่มต้นต่อรายการ ประมาณ {job['days']} วันทำการ "+job['scope'],
+            'seller':{'@id':BASE+'/#organization'},'itemOffered':{'@type':'Service','name':job['name']}})
     page_type={'/about':'AboutPage','/contact':'ContactPage'}.get(path,'WebPage')
     return {'@context':'https://schema.org','@graph':[org,
         {'@type':'WebSite','@id':BASE+'/#website','name':SITE['brand'],'url':BASE+'/','publisher':{'@id':BASE+'/#organization'},'inLanguage':'th'},
@@ -105,15 +116,21 @@ def sections(path):
                 ('การแก้ข้อผิดพลาดหลังส่งมอบ',['รับประกันแก้ข้อผิดพลาดตามขอบเขตที่ตกลง 60 วันหลังตรวจรับงาน รายละเอียดให้ยึดตามข้อตกลงงานจริง การเพิ่มฟีเจอร์หรือเปลี่ยนขอบเขตต้องประเมินแยก']),
                 ('ติดต่อเกี่ยวกับเงื่อนไข',[contact,f'[นโยบายความเป็นส่วนตัว]({BASE}/privacy) อธิบายการรับและเก็บข้อมูลบนเว็บ'])]
     if path=='/pricing':
-        rows=[]
+        jobs=[f"[{job['name']}]({BASE}/?job={key}#small-jobs) · เริ่มต้น {job['price']:,} บาท · {job['days']} วันทำการ — {job['scope']}" for key,job in JOBS.items()]
+        jobs.append('เลือกชื่อบริการเพื่อประเมินทีละรายการ ยืนยันราคาหลังดูงาน เริ่มนับวันเมื่อได้รับข้อมูลและสิทธิ์ที่จำเป็นครบ')
+        rows=[('งานเล็กและงานแก้ระบบ',jobs)]
         for model,tiers in ESTIMATE['rates'].items():
             lines=[]; previous=0
             for tier in tiers:
                 count=f'{previous+1}–{tier["count"]} ประเภทระบบ' if previous+1<tier['count'] else f'{tier["count"]} ประเภทระบบ'
                 lines.append(f'{count}: {tier["min"]:,}–{tier["max"]:,} บาท'+('ขึ้นไป' if tier.get('plus') else '')+(' / เดือน' if model=='retainer' else ' / โปรเจกต์')+' · '+tier['time']);previous=tier['count']
+            special=tiers[0].get('timeBySystem',{})
+            if special:
+                lines.insert(0,'กรณีเลือกเพียงระบบเดียวและปรับตามขอบเขตที่ตกลง เริ่มนับเมื่อได้รับข้อมูลครบ — '+' · '.join(ESTIMATE['systems'][key]+' '+time for key,time in special.items()))
+                lines[1]='งานทั่วไป '+lines[1]
             rows.append((ESTIMATE['models'][model],lines))
         return rows+[('สิ่งที่ต้องคุยก่อนยืนยันราคา',[NOTE,'จำนวนหน้าจอ สิทธิ์ผู้ใช้ การย้ายข้อมูล และระบบภายนอกที่ต้องเชื่อมมีผลต่อขอบเขต ค่าโดเมน โฮสต์ และบริการภายนอกให้ระบุแยกในใบเสนอราคา',f'ค่าสมาชิก POS ให้ดูที่ [BUZLIKE POS]({CONFIG["products"][0]["url"]}#pricing) ตามสถานะการเปิดบริการของผลิตภัณฑ์นั้น']),('เริ่มประเมิน',[f'[เลือกโจทย์ในแบบประเมิน]({BASE}/#estimator-form) หรือ '+contact])]
-    return [('บริการและราคา',['BUZLIKE SYSTEMS รับพัฒนาเว็บไซต์และระบบจัดการธุรกิจ เริ่มต้น 15,000 บาท กรอบราคาขึ้นกับขอบเขตงาน',f'[ราคาและขอบเขตบริการ]({BASE}/pricing)',NOTE]),
+    return [('บริการและราคา',['BUZLIKE SYSTEMS รับแก้และพัฒนาระบบ '+PRICE_INTRO,f'[ราคาและขอบเขตบริการ]({BASE}/pricing)',NOTE]),
             ('ผลิตภัณฑ์และต้นแบบ',[f'[{p["name"]}]({p["url"]}) — {p["description"]}' for p in CONFIG['products']]),
             ('ติดต่อและเงื่อนไข',[contact,*[f'[{title}]({BASE}{url})' for url,(title,_) in INFO_PAGES.items()]]),
             ('ข้อมูลสำหรับเครื่องมืออ่านเว็บ',[f'[สรุปเว็บไซต์ llms.txt]({BASE}/llms.txt)',f'[MCP Server Card]({BASE}/.well-known/mcp/server-card.json)',f'MCP endpoint: {BASE}/mcp — อ่านข้อมูลบริการและประเมินงบ ไม่ส่งคำขอแทนผู้ใช้'])]
@@ -136,13 +153,23 @@ def footer():
     return '<nav class="information-footer-links" aria-label="ข้อมูลบริการและเงื่อนไข">'+''.join(f'<a href="{path}">{html.escape(title)}</a>' for path,(title,_) in INFO_PAGES.items())+'</nav>'
 
 
+def job_rows():
+    rows = []
+    for key, job in JOBS.items():
+        rows.append(f"""<a class="info-job" id="job-{key}" href="/?job={key}#small-jobs">
+          <strong>{html.escape(job['name'])} ↗</strong>
+          <span>เริ่มต้น <b>{job['price']:,} บาท</b> · {job['days']} วันทำการ</span>
+          <span>{html.escape(job['scope'])}</span></a>""")
+    return ''.join(rows)
+
+
 def generate(tags):
     data=catalog(); public=ROOT/'public'
     (public/'assets/agent-catalog.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n','utf8')
     script=agent_script()
     (public/'assets/agent-tools.js').write_text(script,'utf8')
     (public/'index.md').write_text(markdown('/'),'utf8')
-    llms=[f'# {SITE["brand"]}','> รับพัฒนาเว็บไซต์และระบบจัดการธุรกิจ เริ่มต้น 15,000 บาท ข้อมูลสาธารณะสำหรับค้นหาและอ้างอิง',
+    llms=[f'# {SITE["brand"]}','> '+PRICE_INTRO+' ข้อมูลสาธารณะสำหรับค้นหาและอ้างอิง',
           '## ข้อมูลหลัก',f'- [หน้าแรก]({BASE}/index.md): สรุปบริการและผลิตภัณฑ์',
           *[f'- [{title}]({BASE}{path}.md): {description}' for path,(title,description) in INFO_PAGES.items()],
           '## ผลิตภัณฑ์',*[f'- [{p["name"]}]({p["url"]}): {p["description"]}' for p in CONFIG['products']],
@@ -152,9 +179,14 @@ def generate(tags):
     directory=public/'info-pages';directory.mkdir(exist_ok=True)
     for path,(title,description) in INFO_PAGES.items():
         body=''
+        anchors=['small-jobs',*ESTIMATE['models']] if path=='/pricing' else []
         for index,(heading,paragraphs) in enumerate(sections(path)):
-            anchor=list(ESTIMATE['models'])[index] if path=='/pricing' and index<3 else 'section-'+str(index+1)
-            body+=f'<section id="{anchor}"><h2>{html.escape(heading)}</h2>'+''.join('<p>'+inline(p)+'</p>' for p in paragraphs)+'</section>'
+            anchor=anchors[index] if index<len(anchors) else 'section-'+str(index+1)
+            body+=f'<section id="{anchor}"><h2>{html.escape(heading)}</h2>'
+            if anchor=='small-jobs':
+                body+=job_rows()
+                paragraphs=paragraphs[len(JOBS):]
+            body+=''.join('<p>'+inline(p)+'</p>' for p in paragraphs)+'</section>'
         price_note='<p class="info-note">'+html.escape(NOTE)+'</p>' if path=='/pricing' else ''
         page=f'''<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{tags(path,{'title':title+' | {brand}','description':description,'index':True})}<link rel="icon" href="/assets/portfolio/favicon.svg" type="image/svg+xml"></head>
 <body class="info-page"><a class="info-skip" href="#main">ข้ามไปเนื้อหา</a><header class="info-header"><a class="info-brand" href="/">{html.escape(SITE['brand'])}</a><nav aria-label="เมนูหลัก"><a href="/">หน้าแรก</a><a href="/pricing">ราคาและขอบเขต</a><a href="/contact">ติดต่อ</a></nav></header>
